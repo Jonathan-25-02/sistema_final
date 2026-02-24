@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body class="bg-light">
+    <nav th:replace="~{layout :: menu}"></nav>
+
+    <div class="container">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between">
+                <h3>Lista de Cargos</h3>
+                <a th:href="@{/cargos/nuevo}" class="btn btn-light">Nuevo Cargo</a>
+            </div>
+            <div class="card-body">
+                <table id="tablaCargos" class="table table-hover w-100">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Área</th>
+                            <th>Riesgo</th>
+                            <th>Misión</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cargo : ${cargos}">
+                            <td th:text="${cargo.nombre}"></td>
+                            <td th:text="${cargo.area}"></td>
+                            <td>
+                                <span th:text="${cargo.nivelRiesgo}" 
+                                      th:class="${cargo.nivelRiesgo == 'Alto' ? 'badge bg-danger' : 'badge bg-success'}"></span>
+                            </td>
+                            <td>
+                                <span th:if="${cargo.mision == null or cargo.mision == ''}" class="text-danger small italic">Falta Misión</span>
+                                <span th:if="${cargo.mision != null and cargo.mision != ''}" class="text-success small">Documentada</span>
+                            </td>
+                            <td>
+							    <span th:if="${cargo.estado == '1'}" class="badge rounded-pill bg-success text-white">Activo</span>
+							    <span th:if="${cargo.estado == '0'}" class="badge rounded-pill bg-secondary text-white">Inactivo</span>
+							</td>
+                            <td>
+                                <a th:href="@{/cargos/editar/{id}(id=${cargo.id})}" class="btn btn-sm btn-warning">Editar</a>
+                                <button class="btn btn-sm btn-danger" th:onclick="'confirmarEliminar(' + ${cargo.id} + ')'">Eliminar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+ <script th:inline="javascript">
+    $(document).ready(function() {
+        // ACTIVAMOS DATATABLES CON CONFIGURACIÓN EN ESPAÑOL Y 15 REGISTROS
+        $('#tablaCargos').DataTable({
+            "pageLength": 15,
+            "language": {
+                "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+            }
+        });
+    });
+
+    /*<![CDATA[*/
+    const successMsg = /*[[${success}]]*/ null;
+    if (successMsg) {
+        Swal.fire({
+            title: '¡Buen trabajo!',
+            text: successMsg,
+            icon: 'success',
+            confirmButtonColor: '#0d6efd'
+        });
+    }
+
+    function confirmarEliminar(id) {
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: "Esta acción no se puede deshacer",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = '/cargos/eliminar/' + id;
+            }
+        })
+    }
+    /*]]>*/
+</script>
+</body>
+</html>

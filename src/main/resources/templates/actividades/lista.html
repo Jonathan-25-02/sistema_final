@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+
+<body class="bg-light">
+    <nav th:replace="~{layout :: menu}"></nav>
+
+    <div class="container mt-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Gestión de Actividades Específicas</h3>
+                <a th:href="@{/actividades/nuevo}" class="btn btn-light btn-sm fw-bold shadow-sm">
+                    <i class="bi bi-plus-circle"></i> + Nueva Actividad
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Descripción</th>
+                                <th>Cargo Relacionado</th>
+                                <th>Estado (KPI 3)</th>
+                                <th>Auditoría (KPI 9)</th>
+                                <th>Fecha Registro</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="act : ${actividades}">
+                                <td th:text="${act.descripcion}" class="small"></td>
+                                <td>
+                                    <span class="badge bg-info text-dark" th:text="${act.cargo != null ? act.cargo.nombre : 'Sin Cargo'}"></span>
+                                </td>
+                                <td>
+                                    <span th:class="${act.estado == 1 ? 'badge bg-success' : 'badge bg-secondary'}"
+                                          th:text="${act.estado == 1 ? 'Vigente' : 'Inactivo'}"></span>
+                                </td>
+                                <td>
+                                    <span class="badge border border-primary text-primary" 
+                                          th:text="'Cód: ' + ${act.codigoEst}"></span>
+                                </td>
+                                <td th:text="${#temporals.format(act.fechaCreacion, 'dd/MM/yyyy HH:mm')}" class="text-muted small"></td>
+                                <td class="text-center">
+                                    <div class="btn-group shadow-sm">
+                                        <a th:href="@{/actividades/editar/{id}(id=${act.id})}" class="btn btn-sm btn-warning">
+                                            Editar
+                                        </a>
+                                        <button class="btn btn-sm btn-danger" th:onclick="'confirmarBorrado(' + ${act.id} + ')'">
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" id="successMessage" th:value="${success}">
+
+    <script th:inline="javascript">
+        // Ejecutar cuando el DOM esté listo
+        document.addEventListener("DOMContentLoaded", function() {
+            const successMsg = document.getElementById('successMessage').value;
+            
+            if (successMsg && successMsg.trim() !== "") {
+                Swal.fire({
+                    title: '¡Éxito!',
+                    text: successMsg,
+                    icon: 'success',
+                    confirmButtonColor: '#0d6efd'
+                });
+            }
+        });
+
+        // Función para SweetAlert de eliminación
+        function confirmarBorrado(id) {
+            Swal.fire({
+                title: '¿Estás seguro?',
+                text: "Esta actividad se eliminará permanentemente y afectará los KPIs del Dashboard.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '/actividades/eliminar/' + id;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
