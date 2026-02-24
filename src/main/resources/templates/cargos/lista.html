@@ -49,45 +49,59 @@
         </div>
     </div>
 
- <script th:inline="javascript">
-    $(document).ready(function() {
-        // ACTIVAMOS DATATABLES CON CONFIGURACIÓN EN ESPAÑOL Y 15 REGISTROS
-        $('#tablaCargos').DataTable({
-            "pageLength": 15,
-            "language": {
-                "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
-            }
-        });
-    });
-
-    /*<![CDATA[*/
-    const successMsg = /*[[${success}]]*/ null;
-    if (successMsg) {
-        Swal.fire({
-            title: '¡Buen trabajo!',
-            text: successMsg,
-            icon: 'success',
-            confirmButtonColor: '#0d6efd'
-        });
-    }
-
-    function confirmarEliminar(id) {
-        Swal.fire({
-            title: '¿Estás seguro?',
-            text: "Esta acción no se puede deshacer",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = '/cargos/eliminar/' + id;
-            }
-        })
-    }
-    /*]]>*/
-</script>
+	<script th:inline="javascript">
+	    $(document).ready(function() {
+	        // 1. Configuración de DataTable
+	        $('#tablaCargos').DataTable({
+	            "language": {
+	                "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+	            }
+	        });
+	
+	        // 2. CAPTURAR MENSAJES DESDE EL CONTROLADOR
+	        /*<![CDATA[*/
+	        const successMsg = /*[[${success}]]*/ null;
+	        const errorMsg = /*[[${error}]]*/ null; // <-- CAPTURA EL ERROR DE RELACIÓN
+	        
+	        if (successMsg) {
+	            Swal.fire({
+	                title: '¡Éxito!',
+	                text: successMsg,
+	                icon: 'success',
+	                confirmButtonColor: '#0d6efd'
+	            });
+	        }
+	
+	        if (errorMsg) {
+	            Swal.fire({
+	                title: 'No se puede eliminar',
+	                text: errorMsg,
+	                icon: 'error',
+	                confirmButtonColor: '#d33'
+	            });
+	        }
+	        /*]]>*/
+	    });
+	
+	    // 3. Función de Confirmación
+	    function confirmarEliminar(id) {
+	        Swal.fire({
+	            title: '¿Estás seguro?',
+	            text: "Se verificará si existen dependencias antes de borrar.",
+	            icon: 'warning',
+	            showCancelButton: true,
+	            confirmButtonColor: '#d33',
+	            cancelButtonColor: '#6c757d',
+	            confirmButtonText: 'Sí, eliminar',
+	            cancelButtonText: 'Cancelar'
+	        }).then((result) => {
+	            if (result.isConfirmed) {
+	                // Cambia esta ruta según corresponda (cargos o actividades)
+	            	window.location.href = '/cargos/eliminar/' + id;
+	            }
+	        });
+	    }
+	</script>
+	<footer th:replace="~{layout :: footer}"></footer>
 </body>
 </html>

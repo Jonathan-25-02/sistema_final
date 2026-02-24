@@ -12,34 +12,34 @@
                         <h4 class="mb-0" th:text="${actividad.id == null ? 'Nueva Actividad' : 'Editar Actividad'}"></h4>
                     </div>
                     <div class="card-body p-4">
-                        <form th:action="@{/actividades/guardar}" th:object="${actividad}" method="post">
+                        <form th:action="@{/actividades/guardar}" th:object="${actividad}" method="post" class="needs-validation" novalidate>
                             <input type="hidden" th:field="*{id}"/>
 
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Cargo Responsable:</label>
-                                <select th:field="*{cargo}" class="form-select border-primary" required>
+                                <select th:field="*{cargo}" class="form-select" required>
                                     <option value="">-- Seleccione un Cargo --</option>
                                     <option th:each="c : ${cargos}" th:value="${c.id}" th:text="${c.nombre}"></option>
                                 </select>
-                                <div class="text-danger small" th:if="${#fields.hasErrors('cargo')}" th:errors="*{cargo}"></div>
+                                <div class="invalid-feedback">Debe asignar esta actividad a un cargo responsable.</div>
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label fw-bold">Descripción:</label>
-                                <textarea th:field="*{descripcion}" class="form-control" rows="4" placeholder="¿Qué tarea realiza?"></textarea>
-                                <div class="text-danger small" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></div>
+                                <label class="form-label fw-bold">Descripción de la Tarea:</label>
+                                <textarea th:field="*{descripcion}" class="form-control" rows="4" placeholder="¿Qué tarea realiza?" required></textarea>
+                                <div class="invalid-feedback">Por favor, detalle la descripción de la actividad.</div>
                             </div>
 
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-bold">Estado (KPI Ejecución):</label>
+                                    <label class="form-label fw-bold">Estado de Vigencia:</label>
                                     <select th:field="*{estado}" class="form-select">
                                         <option value="1">Vigente (Activo)</option>
                                         <option value="0">Obsoleto (Inactivo)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-bold">Estado Auditoría (KPI Salud):</label>
+                                    <label class="form-label fw-bold">Estado de Auditoría:</label>
                                     <select th:field="*{codigoEst}" class="form-select">
                                         <option value="1">1 - Pendiente</option>
                                         <option value="2">2 - Aprobado</option>
@@ -58,5 +58,23 @@
             </div>
         </div>
     </div>
+
+    <footer th:replace="~{layout :: footer}"></footer>
+
+    <script>
+        (function () {
+          'use strict'
+          var forms = document.querySelectorAll('.needs-validation')
+          Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+              if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+              }
+              form.classList.add('was-validated')
+            }, false)
+          })
+        })()
+    </script>
 </body>
 </html>

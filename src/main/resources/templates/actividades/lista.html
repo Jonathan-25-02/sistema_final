@@ -15,14 +15,12 @@
             </div>
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+                    <table id="tablaActividades" class="table table-hover align-middle">
                         <thead class="table-dark">
                             <tr>
                                 <th>Descripción</th>
                                 <th>Cargo Relacionado</th>
-                                <th>Estado (KPI 3)</th>
-                                <th>Auditoría (KPI 9)</th>
-                                <th>Fecha Registro</th>
+                                <th>Estado Operativo</th> <th>Estado de Control</th> <th>Fecha Registro</th>
                                 <th class="text-center">Acciones</th>
                             </tr>
                         </thead>
@@ -37,8 +35,10 @@
                                           th:text="${act.estado == 1 ? 'Vigente' : 'Inactivo'}"></span>
                                 </td>
                                 <td>
-                                    <span class="badge border border-primary text-primary" 
-                                          th:text="'Cód: ' + ${act.codigoEst}"></span>
+                                    <span class="badge border border-primary text-primary">
+                                        <i class="bi bi-shield-check"></i> 
+                                        <span th:text="' Nivel ' + ${act.codigoEst}"></span>
+                                    </span>
                                 </td>
                                 <td th:text="${#temporals.format(act.fechaCreacion, 'dd/MM/yyyy HH:mm')}" class="text-muted small"></td>
                                 <td class="text-center">
@@ -59,13 +59,20 @@
         </div>
     </div>
 
+    <footer th:replace="~{layout :: footer}"></footer>
+
     <input type="hidden" id="successMessage" th:value="${success}">
 
     <script th:inline="javascript">
-        // Ejecutar cuando el DOM esté listo
-        document.addEventListener("DOMContentLoaded", function() {
+        $(document).ready(function() {
+            // Activar DataTables para búsqueda rápida
+            $('#tablaActividades').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                }
+            });
+
             const successMsg = document.getElementById('successMessage').value;
-            
             if (successMsg && successMsg.trim() !== "") {
                 Swal.fire({
                     title: '¡Éxito!',
@@ -76,11 +83,10 @@
             }
         });
 
-        // Función para SweetAlert de eliminación
         function confirmarBorrado(id) {
             Swal.fire({
                 title: '¿Estás seguro?',
-                text: "Esta actividad se eliminará permanentemente y afectará los KPIs del Dashboard.",
+                text: "Esta acción afectará los reportes de trazabilidad del sistema.",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#d33',

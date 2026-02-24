@@ -17,17 +17,17 @@
                             <input type="hidden" th:field="*{id}"/>
 
                             <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label font-weight-bold">Nombre del Cargo:</label>
-                                    <input type="text" th:field="*{nombre}" class="form-control" placeholder="Ej: Gerente IT" required/>
-                                    <div class="text-danger small" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
-                                </div>
-
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Área / Departamento:</label>
-                                    <input type="text" th:field="*{area}" class="form-control" placeholder="Ej: Operaciones" required/>
-                                    <div class="text-danger small" th:if="${#fields.hasErrors('area')}" th:errors="*{area}"></div>
-                                </div>
+								<div class="col-md-6 mb-3">
+								    <label class="form-label font-weight-bold">Nombre del Cargo:</label>
+								    <input type="text" th:field="*{nombre}" class="form-control" placeholder="Ej: Gerente IT" required/>
+								    <div class="invalid-feedback">Por favor, ingresa el nombre del cargo.</div>
+								</div>
+								
+								<div class="col-md-6 mb-3">
+								    <label class="form-label">Área / Departamento:</label>
+								    <input type="text" th:field="*{area}" class="form-control" placeholder="Ej: Operaciones" required/>
+								    <div class="invalid-feedback">El área es obligatoria.</div>
+								</div>
                             </div>
 
                             <div class="row">
@@ -70,5 +70,23 @@
             </div>
         </div>
     </div>
+    <script>
+	    (function () {
+	      'use strict'
+	      var forms = document.querySelectorAll('.needs-validation')
+	      Array.prototype.slice.call(forms)
+	        .forEach(function (form) {
+	          form.addEventListener('submit', function (event) {
+	            if (!form.checkValidity()) {
+	              event.preventDefault()
+	              event.stopPropagation()
+	            }
+	            form.classList.add('was-validated')
+	          }, false)
+	        })
+	    })()
+	</script>
+	<footer th:replace="~{layout :: footer}"></footer>
 </body>
+
 </html>
